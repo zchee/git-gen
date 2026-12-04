@@ -3,7 +3,7 @@ module github.com/zchee/git-gen
 go 1.27
 
 require (
-	github.com/charmbracelet/log v1.0.0
+	github.com/charmbracelet/log v1.0.1
 	github.com/cli/go-gh/v2 v2.16.1
 	github.com/go-git/gcfg/v2 v2.0.2
 	github.com/go-git/go-git/v6 v6.0.0-alpha.5
