@@ -223,10 +223,10 @@ are not listed, but can be named as languages. A real checkout lists many more n
 | `none` | none | no `LICENSE` is written |
 
 `<year>` is the current year, `<author>` is the value described under
-[Environment variables](#environment-variables), and `<author name>` is the name of the git author identity. The text
-is the SPDX License List text embedded in git-gen (see [License data](#license-data)); the line that holds the
-copyright placeholder is replaced as a whole. The Apache 2.0 text keeps its appendix line
-`Copyright [yyyy] [name of copyright owner]`.
+[Environment variables](#environment-variables), and `<author name>` is the name of the git author identity. The
+texts are embedded in git-gen: the official text for Apache 2.0, and the SPDX License List text for the others (see
+[License data](#license-data)). The line that holds the copyright placeholder is replaced as a whole. The Apache 2.0
+text keeps its appendix line `Copyright [yyyy] [name of copyright owner]`.
 
 Names are case-sensitive: `MIT` and `APACHE2` are unknown. An unknown license ends the run with exit code 2 and the
 usage lists the accepted names.
@@ -450,8 +450,8 @@ steps take what is not yet committed. An empty signature leaves no commit behind
 
 | Topic | The script | git-gen |
 |---|---|---|
-| `LICENSE` source | Copied `boilerplate/license/<type>` and filled it with `sed`. `mit` and `mit-project` failed because `MIT_PROJECT` did not exist. | Writes the SPDX License List text embedded in git-gen; `boilerplate/license/` is not read. Every license name works. |
-| `LICENSE` layout | The layout of the boilerplate files. | The SPDX layout: the Apache 2.0 text is not indented, except items (a) to (d) of section 4 and the paragraph after them, paragraphs of the BSD, Apache 2.0 and CC-BY-SA texts are not wrapped, the BSD conditions are numbered `1.` to `3.`, the BSD text has no `All rights reserved.` line, and the MIT title is `MIT License`. |
+| `LICENSE` source | Copied `boilerplate/license/<type>` and filled it with `sed`. `mit` and `mit-project` failed because `MIT_PROJECT` did not exist. | Writes the text embedded in git-gen: the official text for Apache 2.0, the SPDX License List text for the others; `boilerplate/license/` is not read. Every license name works. |
+| `LICENSE` layout | The layout of the boilerplate files. | Apache 2.0 has the official layout, indented and wrapped. The others have the SPDX layout: paragraphs of the BSD and CC-BY-SA texts are not wrapped, the BSD conditions are numbered `1.` to `3.`, the BSD text has no `All rights reserved.` line, and the MIT title is `MIT License`. |
 | Copyright line | `bsd` wrote `Copyright (c) <year>, The <author> Authors`. The owner licenses named the person fixed in the file. A `$YEAR` token became `$` followed by the year. | See [Licenses](#licenses): for example `Copyright (c) <year> The <author> Authors.` The owner licenses name the git author. |
 | Names | Used `ORGANIZATION_NAME`, `PROJECT_NAME` and `AUTHOR`, or the directory names, as given. | Rejects, with exit code 2, an organization or project name that holds characters other than ASCII letters, digits, `.`, `-` and `_`, and an author that holds a control character. |
 | Lowercase language names | On a case-insensitive file system, as on macOS, `rust` and `python` found `Rust.gitignore` and `Python.gitignore`, and the header named the argument, such as `# github/gitignore/go`. | Names match exactly: `rust` and `python` are skipped with a warning. `go` still works through the language table. The header names the template: `# github/gitignore/Go`. |
@@ -533,7 +533,8 @@ may ask for a passphrase, signs three commits in a temporary directory, and veri
 GIT_GEN_TEST_REAL_SIGNING=1 go test -run TestRealSigning ./internal/repo
 ```
 
-The license texts under `internal/license/data/` are generated. To regenerate them, run:
+The license texts under `internal/license/data/` are generated; the official Apache 2.0 text,
+`internal/license/official/Apache-2.0.txt`, is not. To regenerate them, run:
 
 ```sh
 go generate ./internal/license/...
@@ -546,7 +547,9 @@ passes validation. To add a license, add a row to the table in `internal/license
 
 ## License data
 
-The license texts embedded in git-gen come from the SPDX License List, version 3.29.0.
+The Apache 2.0 text embedded in git-gen is the official text of the Apache Software Foundation,
+<https://www.apache.org/licenses/LICENSE-2.0.txt>, without its empty first line. The other license texts come from the
+SPDX License List, version 3.29.0:
 
 - Source: `https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/json/`
   (tag `v3.29.0`)
