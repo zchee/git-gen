@@ -12,8 +12,8 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-// Package license resolves license names and renders LICENSE files from the embedded SPDX License List
-// texts.
+// Package license resolves license names and renders LICENSE files from embedded texts: the official text
+// for Apache-2.0, and the SPDX License List texts for the other licenses.
 package license
 
 import (
@@ -27,10 +27,10 @@ import (
 	"github.com/go-json-experiment/json"
 )
 
-// The IDs passed to spdxgen must be the SPDX IDs of table; TestManifestIDs enforces it.
-//go:generate go run ./spdxgen MIT BSD-3-Clause Apache-2.0 CC-BY-SA-4.0
+// The IDs passed to spdxgen must be the SPDX IDs of table except Apache-2.0; TestManifestIDs enforces it.
+//go:generate go run ./spdxgen MIT BSD-3-Clause CC-BY-SA-4.0
 
-//go:embed data/*.txt data/manifest.json
+//go:embed data/*.txt data/manifest.json official/Apache-2.0.txt
 var dataFS embed.FS
 
 // Holder selects who the copyright line of a rendered license names.
@@ -105,6 +105,16 @@ func Names() []string {
 	return names
 }
 
+// textPath returns the path in dataFS of the text of the license id. Apache-2.0 has its own file because the
+// SPDX License List drops the indentation and line wrapping of the official text. The file is outside data/,
+// which spdxgen writes.
+func textPath(id string) string {
+	if id == idApache20 {
+		return "official/" + id + ".txt"
+	}
+	return "data/" + id + ".txt"
+}
+
 // Render returns the LICENSE file content. It returns nil, nil for "none". For a license whose Holder is
 // not HolderNone, the line that holds the SPDX copyright placeholder is replaced as a whole by the filled
 // copyright line. The result ends with exactly one newline.
@@ -112,7 +122,7 @@ func (l License) Render(v Vars) ([]byte, error) {
 	if l.SPDXID == "" {
 		return nil, nil
 	}
-	text, err := dataFS.ReadFile("data/" + l.SPDXID + ".txt")
+	text, err := dataFS.ReadFile(textPath(l.SPDXID))
 	if err != nil {
 		return nil, fmt.Errorf("license %s: %w", l.SPDXID, err)
 	}

@@ -3,10 +3,6 @@
   "tag": "v3.29.0",
   "commit": "31ba1a50e5397e00a304dbadc76531740e89ee48",
   "licenses": {
-    "Apache-2.0": {
-      "placeholder": "[yyyy] [name of copyright owner]",
-      "sha256": "074e6e32c86a4c0ef8b3ed25b721ca23aca83df277cd88106ef7177c354615ff"
-    },
     "BSD-3-Clause": {
       "placeholder": "Copyright (c) <year> <owner>.",
       "sha256": "5a93d5831e1297ab10fe643e1a631e83be392896da14ee2951285a79012df69d"

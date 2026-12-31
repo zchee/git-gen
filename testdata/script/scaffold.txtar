@@ -19,8 +19,8 @@ grep 'label: What version of go-apache2 are you using\?$' .github/ISSUE_TEMPLATE
 grep '^zchee\.io@gmail\.com\.$' CODE_OF_CONDUCT.md
 ! grep 'INSERT CONTACT METHOD' CODE_OF_CONDUCT.md
 grep '^# go-apache2$' README.md
-grep '^Apache License$' LICENSE
-grep '^Version 2\.0, January 2004$' LICENSE
+grep '^ {33}Apache License$' LICENSE
+grep '^ {27}Version 2\.0, January 2004$' LICENSE
 
 mkdir $WORK/o/go-bsd
 cd $WORK/o/go-bsd

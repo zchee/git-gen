@@ -261,10 +261,13 @@ func TestRender(t *testing.T) {
 			if !bytes.HasSuffix(got, []byte("\n")) || bytes.HasSuffix(got, []byte("\n\n")) {
 				t.Errorf("Render() does not end with exactly one newline: tail %q", got[max(len(got)-8, 0):])
 			}
-			text := readData(t, l.SPDXID+".txt")
+			text, err := os.ReadFile(textPath(l.SPDXID))
+			if err != nil {
+				t.Fatal(err)
+			}
 			if tc.wantLine == "" {
 				if diff := gocmp.Diff(string(text), string(got)); diff != "" {
-					t.Errorf("Render() differs from data/%s.txt (-want +got):\n%s", l.SPDXID, diff)
+					t.Errorf("Render() differs from %s (-want +got):\n%s", textPath(l.SPDXID), diff)
 				}
 				return
 			}
@@ -293,6 +296,26 @@ func TestRender(t *testing.T) {
 		})
 	}
 	assertCoversNames(t, covered)
+}
+
+// TestRenderApacheOfficial pins the Apache-2.0 output to the official text, with its indentation and line
+// wrapping. The repository's own LICENSE holds the same text.
+func TestRenderApacheOfficial(t *testing.T) {
+	want, err := os.ReadFile(filepath.Join("..", "..", "LICENSE"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	l, ok := Lookup("apache2")
+	if !ok {
+		t.Fatal(`Lookup("apache2") failed`)
+	}
+	got, err := l.Render(testVars)
+	if err != nil {
+		t.Fatalf("Render() error: %v", err)
+	}
+	if diff := gocmp.Diff(string(want), string(got)); diff != "" {
+		t.Errorf("Render() differs from the official text (-want +got):\n%s", diff)
+	}
 }
 
 func TestRenderVars(t *testing.T) {
@@ -339,7 +362,7 @@ func TestRenderVars(t *testing.T) {
 			vars:    testVars,
 			wantErr: true,
 		},
-		"error: placeholder without <year> token cannot be filled": {
+		"error: a license without a manifest placeholder cannot be filled": {
 			license: License{Name: "apache2", SPDXID: "Apache-2.0", Holder: HolderProject},
 			vars:    testVars,
 			wantErr: true,
@@ -480,11 +503,12 @@ func TestFillCopyright(t *testing.T) {
 	}
 }
 
-// TestManifestIDs pins the go:generate argument list and the data directory to the table.
+// TestManifestIDs pins the go:generate argument list and the data directory to the table. Apache-2.0 is not
+// SPDX data: its text is the official one.
 func TestManifestIDs(t *testing.T) {
 	var tableIDs []string
 	for _, row := range table {
-		if row.spdxID != "" && !slices.Contains(tableIDs, row.spdxID) {
+		if row.spdxID != "" && row.spdxID != idApache20 && !slices.Contains(tableIDs, row.spdxID) {
 			tableIDs = append(tableIDs, row.spdxID)
 		}
 	}
@@ -503,10 +527,10 @@ func TestManifestIDs(t *testing.T) {
 	tests := map[string]struct {
 		got []string
 	}{
-		"success: manifest IDs equal the table IDs": {
+		"success: manifest IDs equal the table IDs except Apache-2.0": {
 			got: slices.Sorted(maps.Keys(readManifest(t).Licenses)),
 		},
-		"success: data/*.txt files equal the table IDs": {
+		"success: data/*.txt files equal the table IDs except Apache-2.0": {
 			got: fileIDs,
 		},
 	}
@@ -534,7 +558,6 @@ func TestManifestData(t *testing.T) {
 	}{
 		"success: MIT":          {id: "MIT", wantPlaceholders: 1},
 		"success: BSD-3-Clause": {id: "BSD-3-Clause", wantPlaceholders: 1},
-		"success: Apache-2.0":   {id: "Apache-2.0", wantPlaceholders: 1},
 		"success: CC-BY-SA-4.0 has no copyright variable": {
 			id:               "CC-BY-SA-4.0",
 			wantPlaceholders: 0,
